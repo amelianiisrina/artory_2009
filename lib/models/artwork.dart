@@ -6,6 +6,7 @@ class Artwork {
   final String medium;
   final String imageId;
   final String description;
+  final String? placeOfOrigin;
 
   const Artwork({
     required this.id,
@@ -15,6 +16,7 @@ class Artwork {
     required this.medium,
     required this.imageId,
     required this.description,
+    this.placeOfOrigin,
   });
 
   factory Artwork.fromJson(Map<String, dynamic> json) {
@@ -26,6 +28,7 @@ class Artwork {
       medium: json['medium_display'] ?? 'Unknown Medium',
       imageId: json['image_id'] ?? '',
       description: json['description'] ?? 'No description available.',
+      placeOfOrigin: json['place_of_origin'],
     );
   }
 

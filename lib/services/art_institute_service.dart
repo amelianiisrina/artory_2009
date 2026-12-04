@@ -26,6 +26,7 @@ class ArtInstituteService {
             'medium_display',
             'image_id',
             'description',
+            'place_of_origin',
           ],
         }),
       },

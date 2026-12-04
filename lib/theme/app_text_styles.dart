@@ -1,70 +1,78 @@
-
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 
 class AppTextStyles {
   AppTextStyles._();
 
   // Display and Headings
-  static final TextStyle display = GoogleFonts.cormorantGaramond(
+  static const TextStyle display = TextStyle(
+    fontFamily: 'CormorantGaramond',
     fontSize: 36,
     fontWeight: FontWeight.w500,
     color: AppColors.deepPlum,
   );
 
-  static final TextStyle pageHeading = GoogleFonts.cormorantGaramond(
+  static const TextStyle pageHeading = TextStyle(
+    fontFamily: 'CormorantGaramond',
     fontSize: 30,
     fontWeight: FontWeight.w500,
     color: AppColors.deepPlum,
   );
 
-  static final TextStyle artworkTitle = GoogleFonts.cormorantGaramond(
+  static const TextStyle artworkTitle = TextStyle(
+    fontFamily: 'CormorantGaramond',
     fontSize: 26,
     fontWeight: FontWeight.w500,
     color: AppColors.deepPlum,
   );
 
   // Section and Card
-  static final TextStyle sectionHeading = GoogleFonts.instrumentSans(
+  static const TextStyle sectionHeading = TextStyle(
+    fontFamily: 'InstrumentSans',
     fontSize: 20,
     fontWeight: FontWeight.w600,
     color: AppColors.deepPlum,
   );
 
-  static final TextStyle cardTitle = GoogleFonts.instrumentSans(
+  static const TextStyle cardTitle = TextStyle(
+    fontFamily: 'InstrumentSans',
     fontSize: 16,
     fontWeight: FontWeight.w600,
     color: AppColors.deepPlum,
   );
 
   // Body and Supporting Text
-  static final TextStyle body = GoogleFonts.instrumentSans(
+  static const TextStyle body = TextStyle(
+    fontFamily: 'InstrumentSans',
     fontSize: 14,
     fontWeight: FontWeight.w400,
     color: AppColors.primaryText,
   );
 
-  static final TextStyle caption = GoogleFonts.instrumentSans(
+  static const TextStyle caption = TextStyle(
+    fontFamily: 'InstrumentSans',
     fontSize: 12,
     fontWeight: FontWeight.w400,
     color: AppColors.secondaryText,
   );
 
-  static final TextStyle metadata = GoogleFonts.instrumentSans(
+  static const TextStyle metadata = TextStyle(
+    fontFamily: 'InstrumentSans',
     fontSize: 11,
     fontWeight: FontWeight.w500,
     color: AppColors.secondaryText,
   );
 
   // Interactive Elements
-  static final TextStyle button = GoogleFonts.instrumentSans(
+  static const TextStyle button = TextStyle(
+    fontFamily: 'InstrumentSans',
     fontSize: 14,
     fontWeight: FontWeight.w600,
     color: AppColors.white,
   );
 
-  static final TextStyle navigation = GoogleFonts.instrumentSans(
+  static const TextStyle navigation = TextStyle(
+    fontFamily: 'InstrumentSans',
     fontSize: 12,
     fontWeight: FontWeight.w500,
     color: AppColors.secondaryText,
