@@ -55,16 +55,18 @@ class _ArtworkDetailPageState extends State<ArtworkDetailPage> {
     final provider = context.watch<ArtworkProvider>();
     final isFavorite = provider.isFavorite(artwork.id);
 
+    final theme = Theme.of(context);
+
     return Scaffold(
-      backgroundColor: AppColors.pearl,
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: CustomScrollView(
         controller: _scrollController,
         slivers: [
           SliverAppBar(
             expandedHeight: 380,
             pinned: true,
-            backgroundColor: AppColors.pearl,
-            foregroundColor: AppColors.deepPlum,
+            backgroundColor: theme.scaffoldBackgroundColor,
+            foregroundColor: theme.colorScheme.onSurface,
             title: AnimatedOpacity(
               opacity: _showTitle ? 1 : 0,
               duration: const Duration(milliseconds: 250),
@@ -72,7 +74,9 @@ class _ArtworkDetailPageState extends State<ArtworkDetailPage> {
                 artwork.title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.cardTitle,
+                style: AppTextStyles.cardTitle.copyWith(
+                  color: theme.colorScheme.onSurface,
+                ),
               ),
             ),
             centerTitle: true,
@@ -89,7 +93,7 @@ class _ArtworkDetailPageState extends State<ArtworkDetailPage> {
                       : Icons.favorite_border,
                   color: isFavorite
                       ? AppColors.berry
-                      : AppColors.deepPlum,
+                      : theme.colorScheme.onSurface,
                 ),
               ),
             ],
@@ -123,7 +127,7 @@ class _ArtworkDetailPageState extends State<ArtworkDetailPage> {
                   ),
 
                   // Gradient transition at the bottom of artwork
-                  const Positioned(
+                  Positioned(
                     left: 0,
                     right: 0,
                     bottom: 0,
@@ -135,7 +139,7 @@ class _ArtworkDetailPageState extends State<ArtworkDetailPage> {
                           end: Alignment.bottomCenter,
                           colors: [
                             Colors.transparent,
-                            AppColors.pearl,
+                              theme.scaffoldBackgroundColor,
                           ],
                         ),
                       ),
@@ -154,14 +158,16 @@ class _ArtworkDetailPageState extends State<ArtworkDetailPage> {
                 children: [
                   Text(
                     artwork.title,
-                    style: AppTextStyles.artworkTitle,
+                    style: AppTextStyles.artworkTitle.copyWith(
+                      color: theme.colorScheme.onSurface,
+                    ),
                   ),
                   const SizedBox(height: 8),
 
                   Text(
                     artwork.artist,
                     style: AppTextStyles.body.copyWith(
-                      color: AppColors.secondaryText,
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
 
@@ -171,7 +177,9 @@ class _ArtworkDetailPageState extends State<ArtworkDetailPage> {
 
                   Text(
                     'Informasi Karya',
-                    style: AppTextStyles.sectionHeading,
+                    style: AppTextStyles.sectionHeading.copyWith(
+                      color: theme.colorScheme.onSurface,
+                    ),
                   ),
                   const SizedBox(height: 16),
 
@@ -185,7 +193,9 @@ class _ArtworkDetailPageState extends State<ArtworkDetailPage> {
 
                   Text(
                     'About this Artwork',
-                    style: AppTextStyles.sectionHeading,
+                    style: AppTextStyles.sectionHeading.copyWith(
+                      color: theme.colorScheme.onSurface,
+                    ),
                   ),
                   const SizedBox(height: 8),
 
@@ -197,7 +207,7 @@ class _ArtworkDetailPageState extends State<ArtworkDetailPage> {
                         padding: HtmlPaddings.zero,
                         fontSize: FontSize(14),
                         lineHeight: LineHeight(1.6),
-                        color: AppColors.primaryText,
+                        color: theme.colorScheme.onSurface,
                       ),
                       "p": Style(
                         margin: Margins.only(bottom: 12),
@@ -220,6 +230,8 @@ class _ArtworkDetailPageState extends State<ArtworkDetailPage> {
       return const SizedBox.shrink();
     }
 
+    final theme = Theme.of(context);
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Column(
@@ -227,12 +239,16 @@ class _ArtworkDetailPageState extends State<ArtworkDetailPage> {
         children: [
           Text(
             label,
-            style: AppTextStyles.caption,
+            style: AppTextStyles.caption.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 4),
           Text(
             value,
-            style: AppTextStyles.body,
+            style: AppTextStyles.body.copyWith(
+              color: theme.colorScheme.onSurface,
+            ),
           ),
         ],
       ),

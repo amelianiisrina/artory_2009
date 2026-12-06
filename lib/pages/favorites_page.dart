@@ -14,14 +14,19 @@ class FavoritesPage extends StatelessWidget {
     final provider = context.watch<ArtworkProvider>();
     final favorites = provider.favorites;
 
+    final theme = Theme.of(context);
+
     return Scaffold(
-      backgroundColor: AppColors.pearl,
+      backgroundColor: theme.colorScheme.surface,
       appBar: AppBar(
+        backgroundColor: theme.colorScheme.surface,
+        surfaceTintColor: Colors.transparent,
         title: Text(
           'My Favorites',
-          style: AppTextStyles.sectionHeading,
+          style: AppTextStyles.sectionHeading.copyWith(
+            color: theme.colorScheme.onSurface,
+          ),
         ),
-        backgroundColor: AppColors.pearl,
       ),
       body: favorites.isEmpty
           ? Center(
@@ -36,12 +41,16 @@ class FavoritesPage extends StatelessWidget {
                   const SizedBox(height: 16),
                   Text(
                     'No favorites yet',
-                    style: AppTextStyles.sectionHeading,
+                    style: AppTextStyles.sectionHeading.copyWith(
+                      color: theme.colorScheme.onSurface,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     'Save artworks you love to find them here.',
-                    style: AppTextStyles.caption,
+                    style: AppTextStyles.caption.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ],
               ),
@@ -116,14 +125,18 @@ class FavoritesPage extends StatelessWidget {
                           artwork.title,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.cardTitle,
+                          style: AppTextStyles.cardTitle.copyWith(
+                            color: theme.colorScheme.onSurface,
+                          ),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           artwork.artist,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.caption,
+                          style: AppTextStyles.caption.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
                         ),
                       ],
                     ),

@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
+
+import 'package:firebase_auth/firebase_auth.dart';
+import 'pages/login_page.dart';
+
 import 'providers/artwork_provider.dart';
 import 'theme/app_theme.dart';
 import 'theme/app_colors.dart';
@@ -8,13 +14,29 @@ import 'theme/app_text_styles.dart';
 
 import 'pages/artwork_detail_page.dart';
 import 'pages/favorites_page.dart';
+import 'pages/profile_page.dart';
 
-void main() {
+import 'providers/theme_provider.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
   runApp(
-    ChangeNotifierProvider(
-      create: (context) => ArtworkProvider(),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (context) => ArtworkProvider(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => ThemeProvider(),
+        ),
+      ],
       child: const ArtoryApp(),
-    ),
+    )
   );
 }
 
@@ -23,11 +45,48 @@ class ArtoryApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Artory',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      home: const HomePage(),
+    return Consumer<ThemeProvider>(
+      builder: (context, themeProvider, child) {
+        return MaterialApp(
+          title: 'Artory',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: themeProvider.isDarkMode
+              ? ThemeMode.dark
+              : ThemeMode.light,
+          home: const AuthGate(),
+        );
+      },
+    );
+  }
+}
+
+class AuthGate extends StatelessWidget {
+  const AuthGate({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<User?>(
+      stream: FirebaseAuth.instance.authStateChanges(),
+      builder: (context, snapshot) {
+        // Menunggu status autentikasi Firebase
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            body: Center(
+              child: CircularProgressIndicator(),
+            ),
+          );
+        }
+
+        // Jika belum login tampilkan loginPage
+        if (snapshot.data == null) {
+          return const LoginPage();
+        }
+
+        // Jika sudah login, tampilkan halaman utama
+        return const HomePage();
+      },
     );
   }
 }
@@ -42,6 +101,11 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   int _selectedIndex = 0;
 
+  final TextEditingController _searchController =
+      TextEditingController();
+
+  String _searchQuery = '';
+
   @override
   void initState() {
     super.initState();
@@ -55,6 +119,12 @@ class _HomePageState extends State<HomePage> {
   }
 
   @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: _selectedIndex == 0
@@ -64,7 +134,9 @@ class _HomePageState extends State<HomePage> {
           : null,
       body: _selectedIndex == 0
           ? _buildExplorePage()
-          : const FavoritesPage(),
+          : _selectedIndex == 1
+              ? const FavoritesPage()
+              : const ProfilePage(),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: (index) {
@@ -83,6 +155,11 @@ class _HomePageState extends State<HomePage> {
             selectedIcon: Icon(Icons.favorite),
             label: 'Favorites',
           ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
+            label: 'Profile',
+          ),
         ],
       ),
     );
@@ -91,6 +168,7 @@ class _HomePageState extends State<HomePage> {
   Widget _buildExplorePage() {
     return Consumer<ArtworkProvider>(
       builder: (context, provider, child) {
+        final theme = Theme.of(context);
         if (provider.isLoading && provider.artworks.isEmpty) {
           return const Center(
             child: CircularProgressIndicator(),
@@ -125,113 +203,224 @@ class _HomePageState extends State<HomePage> {
           );
         }
 
-        return GridView.builder(
-          padding: const EdgeInsets.all(16),
-          gridDelegate:
-              const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            crossAxisSpacing: 16,
-            mainAxisSpacing: 20,
-            childAspectRatio: 0.65,
-          ),
-          itemCount: provider.artworks.length,
-          itemBuilder: (context, index) {
-            final artwork = provider.artworks[index];
+        final query = _searchQuery.trim().toLowerCase();
 
-            return GestureDetector(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => ArtworkDetailPage(
-                      artwork: artwork,
+        final filteredArtworks = provider.artworks.where((artwork) {
+          return artwork.title.toLowerCase().contains(query) ||
+              artwork.artist.toLowerCase().contains(query);
+        }).toList();
+
+        return Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+              child: TextField(
+                controller: _searchController,
+                onChanged: (value) {
+                  setState(() {
+                    _searchQuery = value;
+                  });
+                },
+                decoration: InputDecoration(
+                  hintText: 'Search artworks or artists...',
+                  hintStyle: AppTextStyles.caption.copyWith(
+                    color: AppColors.secondaryText,
+                  ),
+                  prefixIcon: const Icon(
+                    Icons.search,
+                    color: AppColors.deepPlum,
+                  ),
+                  suffixIcon: _searchQuery.isNotEmpty
+                      ? IconButton(
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() {
+                              _searchQuery = '';
+                            });
+                          },
+                          icon: const Icon(Icons.close),
+                        )
+                      : null,
+                  filled: true,
+                  fillColor: Colors.white,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(
+                      color: AppColors.lavender,
                     ),
                   ),
-                );
-              },
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [         
-                  Expanded(
-                    child: Stack(
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: artwork.imageUrl.isEmpty
-                              ? Container(
-                                  color: AppColors.lavender,
-                                  child: const Center(
-                                    child: Icon(Icons.image_not_supported),
-                                  ),
-                                )
-                              : Image.network(
-                                  artwork.imageUrl,
-                                  headers: {
-                                    'AIC-User-Agent':
-                                        'Artory (contact: amelianiisrina@gmail.com)',
-                                  },
-                                  width: double.infinity,
-                                  height: double.infinity,
-                                  fit: BoxFit.cover,
-                                  loadingBuilder:
-                                      (context, child, loadingProgress) {
-                                    if (loadingProgress == null) {
-                                      return child;
-                                    }
-
-                                    return const Center(
-                                      child: CircularProgressIndicator(),
-                                    );
-                                  },
-                                  errorBuilder: (context, error, stackTrace) {
-                                    return Container(
-                                      color: AppColors.lavender,
-                                      child: const Center(
-                                        child: Icon(Icons.broken_image_outlined),
-                                      ),
-                                    );
-                                  },
-                                ),
-                        ),
-
-                        if (provider.isFavorite(artwork.id))
-                          Positioned(
-                            top: 10,
-                            right: 10,
-                            child: Container(
-                              padding: const EdgeInsets.all(7),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.9),
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(
-                                Icons.favorite,
-                                color: AppColors.berry,
-                                size: 20,
-                              ),
-                            ),
-                          ),
-                      ],
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(
+                      color: AppColors.deepPlum,
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    artwork.title,
-                    style: AppTextStyles.cardTitle,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    artwork.artist,
-                    style: AppTextStyles.caption,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+                ),
               ),
-            );
-          },
+            ),
+
+            Expanded(
+              child: filteredArtworks.isEmpty
+                  ? Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.search_off,
+                            size: 48,
+                            color: AppColors.secondaryText,
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            'No artworks found',
+                            style: AppTextStyles.sectionHeading,
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Try another title or artist.',
+                            style: AppTextStyles.caption,
+                          ),
+                        ],
+                      ),
+                    )
+                  : GridView.builder(
+                      padding: const EdgeInsets.fromLTRB(
+                        16, 4, 16, 16,
+                      ),
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        crossAxisSpacing: 16,
+                        mainAxisSpacing: 20,
+                        childAspectRatio: 0.65,
+                      ),
+                      itemCount: filteredArtworks.length,
+                      itemBuilder: (context, index) {
+                        final artwork = filteredArtworks[index];
+
+                        return GestureDetector(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    ArtworkDetailPage(
+                                  artwork: artwork,
+                                ),
+                              ),
+                            );
+                          },
+                          child: Column(
+                            crossAxisAlignment:
+                                CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Stack(
+                                  children: [
+                                    ClipRRect(
+                                      borderRadius:
+                                          BorderRadius.circular(12),
+                                      child: artwork.imageUrl.isEmpty
+                                          ? Container(
+                                              color: AppColors.lavender,
+                                              child: const Center(
+                                                child: Icon(
+                                                  Icons.image_not_supported,
+                                                ),
+                                              ),
+                                            )
+                                          : Image.network(
+                                              artwork.imageUrl,
+                                              headers: {
+                                                'AIC-User-Agent':
+                                                    'Artory (contact: amelianiisrina@gmail.com)',
+                                              },
+                                              width: double.infinity,
+                                              height: double.infinity,
+                                              fit: BoxFit.cover,
+                                              loadingBuilder: (
+                                                context,
+                                                child,
+                                                loadingProgress,
+                                              ) {
+                                                if (loadingProgress ==
+                                                    null) {
+                                                  return child;
+                                                }
+
+                                                return const Center(
+                                                  child:
+                                                      CircularProgressIndicator(),
+                                                );
+                                              },
+                                              errorBuilder: (
+                                                context,
+                                                error,
+                                                stackTrace,
+                                              ) {
+                                                return Container(
+                                                  color:
+                                                      AppColors.lavender,
+                                                  child: const Center(
+                                                    child: Icon(
+                                                      Icons.broken_image_outlined,
+                                                    ),
+                                                  ),
+                                                );
+                                              },
+                                            ),
+                                    ),
+                                    if (provider.isFavorite(artwork.id))
+                                      Positioned(
+                                        top: 10,
+                                        right: 10,
+                                        child: Container(
+                                          padding:
+                                              const EdgeInsets.all(7),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white
+                                                .withValues(alpha: 0.9),
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: const Icon(
+                                            Icons.favorite,
+                                            color: AppColors.berry,
+                                            size: 20,
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                artwork.title,
+                                style: AppTextStyles.cardTitle.copyWith(
+                                  color: theme.colorScheme.onSurface,
+                                ),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                artwork.artist,
+                                style: AppTextStyles.caption.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+            ),
+          ],
         );
       },
     );

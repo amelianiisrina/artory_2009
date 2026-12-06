@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "631958346735",
+    "project_id": "artory-2009",
+    "storage_bucket": "artory-2009.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:631958346735:android:87a68993f26627d1e0341a",
+        "android_client_info": {
+          "package_name": "dev.appmob.melia.artory_2009"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDjTghZQw0xrSRY8cT4GfBXSgn6HlUj49g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
