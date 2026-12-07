@@ -3,6 +3,8 @@ import 'package:http/http.dart' as http;
 import '../models/artwork.dart';
 import 'package:flutter/foundation.dart';
 
+import 'dart:async';
+
 class ArtInstituteService {
   static const String baseUrl = 'https://api.artic.edu/api/v1';
 
@@ -60,10 +62,18 @@ class ArtInstituteService {
           'Response: ${response.body}',
         );
       }
-    } on http.ClientException {
-      throw Exception('Tidak dapat terhubung ke server.');
-    } on FormatException {
-      throw Exception('Format data dari server tidak valid.');
-    }
+      } on TimeoutException {
+        throw Exception(
+          'Koneksi terlalu lama. Silakan coba lagi.',
+        );
+      } on http.ClientException {
+        throw Exception(
+          'Tidak dapat terhubung ke server.',
+        );
+      } on FormatException {
+        throw Exception(
+          'Format data dari server tidak valid.',
+        );
+      }
   }
 }

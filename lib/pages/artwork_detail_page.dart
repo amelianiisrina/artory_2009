@@ -111,6 +111,23 @@ class _ArtworkDetailPageState extends State<ArtworkDetailPage> {
                                   'Artory (contact: amelianiisrina@gmail.com)',
                             },
                             fit: BoxFit.cover,
+                            loadingBuilder: (context, child, loadingProgress) {
+                              if (loadingProgress == null) {
+                                return child;
+                              }
+
+                              return Container(
+                                color: AppColors.lavender,
+                                child: const Center(
+                                  child: Icon(
+                                    Icons.image_outlined,
+                                    size: 36,
+                                    color: AppColors.deepPlum,
+                                  ),
+                                ),
+                              );
+                            },
+
                             errorBuilder: (context, error, stackTrace) {
                               return Container(
                                 color: AppColors.lavender,

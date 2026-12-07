@@ -13,6 +13,7 @@ class ProfilePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final user = FirebaseAuth.instance.currentUser;
 
     return Scaffold(
       appBar: AppBar(
@@ -54,7 +55,7 @@ class ProfilePage extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Your personal art space',
+                  user?.email ?? 'Your personal art space',
                   style: AppTextStyles.caption.copyWith(
                     color: Colors.white70,
                   ),
@@ -62,37 +63,7 @@ class ProfilePage extends StatelessWidget {
               ],
             ),
           ),
-
-          const SizedBox(height: 28),
-
-          // ACCOUNT
-          _buildSectionTitle(context, 'ACCOUNT'),
-
-          _buildMenuItem(
-            context: context,
-            icon: Icons.person_outline,
-            title: 'Personal Information',
-            subtitle: 'View your account details',
-            onTap: () {
-              showDialog(
-                context: context,
-                builder: (context) => AlertDialog(
-                  title: const Text('Personal Information'),
-                  content: const Text(
-                    'Your profile information will appear here '
-                    'after account registration.',
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text('Close'),
-                    ),
-                  ],
-                ),
-              );
-            },
-          ),
-
+          
           const SizedBox(height: 24),
 
           // PREFERENCES

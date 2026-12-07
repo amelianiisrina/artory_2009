@@ -128,10 +128,24 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: _selectedIndex == 0
-          ? AppBar(
-              title: const Text('Artory'),
-            )
-          : null,
+        ? AppBar(
+            title: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: Image.asset(
+                    'assets/images/logo.png',
+                    width: 48,
+                    height: 48,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                const Text('Artory'),
+              ],
+            ),
+          )
+        : null,
       body: _selectedIndex == 0
           ? _buildExplorePage()
           : _selectedIndex == 1
@@ -306,11 +320,17 @@ class _HomePageState extends State<HomePage> {
                           onTap: () {
                             Navigator.push(
                               context,
-                              MaterialPageRoute(
-                                builder: (context) =>
-                                    ArtworkDetailPage(
-                                  artwork: artwork,
-                                ),
+                              PageRouteBuilder(
+                                pageBuilder: (context, animation, secondaryAnimation) => 
+                                  ArtworkDetailPage(artwork: artwork),
+                                transitionDuration: const Duration(milliseconds: 500),
+                                reverseTransitionDuration: const Duration(milliseconds: 500),
+                                transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                                  return FadeTransition(
+                                    opacity: animation,
+                                    child: child,
+                                  );
+                                },
                               ),
                             );
                           },
@@ -322,57 +342,51 @@ class _HomePageState extends State<HomePage> {
                                 child: Stack(
                                   children: [
                                     ClipRRect(
-                                      borderRadius:
-                                          BorderRadius.circular(12),
-                                      child: artwork.imageUrl.isEmpty
-                                          ? Container(
-                                              color: AppColors.lavender,
-                                              child: const Center(
-                                                child: Icon(
-                                                  Icons.image_not_supported,
+                                      borderRadius: BorderRadius.circular(12),
+                                      child: Hero(
+                                        tag: 'artwork-${artwork.id}',
+                                        child: artwork.imageUrl.isEmpty
+                                            ? Container(
+                                                color: AppColors.lavender,
+                                                child: const Center(
+                                                  child: Icon(Icons.image_not_supported),
                                                 ),
-                                              ),
-                                            )
-                                          : Image.network(
-                                              artwork.imageUrl,
-                                              headers: {
-                                                'AIC-User-Agent':
-                                                    'Artory (contact: amelianiisrina@gmail.com)',
-                                              },
-                                              width: double.infinity,
-                                              height: double.infinity,
-                                              fit: BoxFit.cover,
-                                              loadingBuilder: (
-                                                context,
-                                                child,
-                                                loadingProgress,
-                                              ) {
-                                                if (loadingProgress ==
-                                                    null) {
-                                                  return child;
-                                                }
+                                              )
+                                            : Image.network(
+                                                artwork.imageUrl,
+                                                headers: {
+                                                  'AIC-User-Agent':
+                                                      'Artory (contact: amelianiisrina@gmail.com)',
+                                                },
+                                                width: double.infinity,
+                                                height: double.infinity,
+                                                fit: BoxFit.cover,
+                                                loadingBuilder: (context, child, loadingProgress) {
+                                                  if (loadingProgress == null) {
+                                                    return child;
+                                                  }
 
-                                                return const Center(
-                                                  child:
-                                                      CircularProgressIndicator(),
-                                                );
-                                              },
-                                              errorBuilder: (
-                                                context,
-                                                error,
-                                                stackTrace,
-                                              ) {
-                                                return Container(
-                                                  color:
-                                                      AppColors.lavender,
-                                                  child: const Center(
-                                                    child: Icon(
-                                                      Icons.broken_image_outlined,
+                                                  return Container(
+                                                    color: AppColors.lavender,
+                                                    child: const Center(
+                                                      child: Icon(
+                                                        Icons.image_outlined,
+                                                        size: 36,
+                                                        color: AppColors.deepPlum,
+                                                      ),
                                                     ),
-                                                  ),
-                                                );
-                                              },
-                                            ),
+                                                  );
+                                                },
+                                                errorBuilder: (context, error, stackTrace) {
+                                                  return Container(
+                                                    color: AppColors.lavender,
+                                                    child: const Center(
+                                                      child: Icon(Icons.broken_image_outlined),
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                      ),
                                     ),
                                     if (provider.isFavorite(artwork.id))
                                       Positioned(

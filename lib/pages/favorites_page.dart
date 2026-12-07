@@ -90,10 +90,17 @@ class FavoritesPage extends StatelessWidget {
                     onTap: () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(
-                          builder: (_) => ArtworkDetailPage(
-                            artwork: artwork,
-                          ),
+                        PageRouteBuilder(
+                          pageBuilder: (context, animation, secondaryAnimation) => 
+                            ArtworkDetailPage(artwork: artwork),
+                          transitionDuration: const Duration(milliseconds: 500),
+                          reverseTransitionDuration: const Duration(milliseconds: 500),
+                          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+                            return FadeTransition(
+                              opacity: animation,
+                              child: child,
+                            );
+                          },
                         ),
                       );
                     },
@@ -103,20 +110,41 @@ class FavoritesPage extends StatelessWidget {
                         Expanded(
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(12),
-                            child: Image.network(
-                              artwork.imageUrl,
-                              headers: {
-                                'AIC-User-Agent':
-                                    'Artory (contact: amelianiisrina@gmail.com)',
-                              },
-                              width: double.infinity,
-                              fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) {
-                                return Container(
-                                  color: AppColors.lavender,
-                                  child: const Icon(Icons.broken_image),
-                                );
-                              },
+                            child: Hero(
+                              tag: 'artwork-${artwork.id}',
+                              child: Image.network(
+                                artwork.imageUrl,
+                                headers: {
+                                  'AIC-User-Agent':
+                                      'Artory (contact: amelianiisrina@gmail.com)',
+                                },
+                                width: double.infinity,
+                                fit: BoxFit.cover,
+                                loadingBuilder: (context, child, loadingProgress) {
+                                  if (loadingProgress == null) {
+                                    return child;
+                                  }
+
+                                  return Container(
+                                    color: AppColors.lavender,
+                                    child: const Center(
+                                      child: Icon(
+                                        Icons.image_outlined,
+                                        size: 36,
+                                        color: AppColors.deepPlum,
+                                      ),
+                                    ),
+                                  );
+                                },
+                                errorBuilder: (context, error, stackTrace) {
+                                  return Container(
+                                    color: AppColors.lavender,
+                                    child: const Center(
+                                      child: Icon(Icons.broken_image_outlined),
+                                    ),
+                                  );
+                                },
+                              ),
                             ),
                           ),
                         ),
