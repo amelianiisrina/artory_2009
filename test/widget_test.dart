@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:artory_2009/main.dart';
+import 'package:artory_2009/app.dart';
 
 void main() {
   testWidgets('Artory displays its home page', (WidgetTester tester) async {
