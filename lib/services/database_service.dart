@@ -22,32 +22,66 @@ class DatabaseService {
 
     return await openDatabase(
       path,
-      version: 1,
+      version: 2,
       onCreate: _createDB,
+      onUpgrade: _upgradeDB,
     );
   }
 
   Future<void> _createDB(Database db, int version) async {
     await db.execute('''
       CREATE TABLE favorites (
-        id INTEGER PRIMARY KEY,
+        userId TEXT NOT NULL,
+        id INTEGER NOT NULL,
         title TEXT NOT NULL,
         artist TEXT NOT NULL,
         date TEXT NOT NULL,
         medium TEXT NOT NULL,
         imageId TEXT NOT NULL,
         description TEXT NOT NULL,
-        placeOfOrigin TEXT
+        placeOfOrigin TEXT,
+        PRIMARY KEY (userId, id)
       )
     ''');
   }
 
-  Future<void> insertFavorite(Artwork artwork) async {
+  Future<void> _upgradeDB(
+    Database db,
+    int oldVersion,
+    int newVersion,
+  ) async {
+    if (oldVersion < 2) {
+      await db.execute(
+        'ALTER TABLE favorites RENAME TO favorites_old',
+      );
+
+      await _createDB(db, newVersion);
+
+      await db.execute('''
+        INSERT INTO favorites (
+          userId, id, title, artist, date, medium,
+          imageId, description, placeOfOrigin
+        )
+        SELECT
+          '', id, title, artist, date, medium,
+          imageId, description, placeOfOrigin
+        FROM favorites_old
+      ''');
+
+      await db.execute('DROP TABLE favorites_old');
+    }
+  }
+
+  Future<void> insertFavorite(
+    Artwork artwork,
+    String userId,
+  ) async {
     final db = await instance.database;
 
     await db.insert(
       'favorites',
       {
+        'userId': userId,
         'id': artwork.id,
         'title': artwork.title,
         'artist': artwork.artist,
@@ -61,10 +95,14 @@ class DatabaseService {
     );
   }
 
-  Future<List<Artwork>> getFavorites() async {
+  Future<List<Artwork>> getFavorites(String userId) async {
     final db = await instance.database;
 
-    final result = await db.query('favorites');
+    final result = await db.query(
+      'favorites',
+      where: 'userId = ?',
+      whereArgs: [userId],
+    );
 
     return result.map((item) {
       return Artwork(
@@ -80,13 +118,16 @@ class DatabaseService {
     }).toList();
   }
 
-  Future<void> deleteFavorite(int id) async {
+  Future<void> deleteFavorite(
+    int id,
+    String userId,
+  ) async {
     final db = await instance.database;
 
     await db.delete(
       'favorites',
-      where: 'id = ?',
-      whereArgs: [id],
+      where: 'id = ? AND userId = ?',
+      whereArgs: [id, userId],
     );
   }
 }

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
-import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import 'register_page.dart';
 
@@ -92,6 +91,10 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final textColor = theme.colorScheme.onSurface;
+    final secondaryTextColor = theme.colorScheme.onSurfaceVariant;
+
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -103,10 +106,14 @@ class _LoginPageState extends State<LoginPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Center(
-                    child: Icon(
-                      Icons.palette_outlined,
-                      size: 64,
-                      color: AppColors.deepPlum,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(20),
+                      child: Image.asset(
+                        'assets/images/logo.png',
+                        width: 100,
+                        height: 100,
+                        fit: BoxFit.cover,
+                      ),
                     ),
                   ),
 
@@ -116,7 +123,7 @@ class _LoginPageState extends State<LoginPage> {
                     child: Text(
                       'Welcome to Artory',
                       style: AppTextStyles.sectionHeading.copyWith(
-                        color: AppColors.deepPlum,
+                        color: textColor,
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -127,7 +134,9 @@ class _LoginPageState extends State<LoginPage> {
                   Center(
                     child: Text(
                       'Discover art and explore your creativity.',
-                      style: AppTextStyles.caption,
+                      style: AppTextStyles.caption.copyWith(
+                        color: secondaryTextColor,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -136,7 +145,9 @@ class _LoginPageState extends State<LoginPage> {
 
                   Text(
                     'Email',
-                    style: AppTextStyles.cardTitle,
+                    style: AppTextStyles.cardTitle.copyWith(
+                      color: textColor,
+                    ),
                   ),
 
                   const SizedBox(height: 8),
@@ -144,9 +155,16 @@ class _LoginPageState extends State<LoginPage> {
                   TextFormField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       hintText: 'Enter your email',
-                      prefixIcon: Icon(Icons.email_outlined),
+                      hintStyle: TextStyle(color: secondaryTextColor),
+                      prefixIcon: Icon(
+                        Icons.email_outlined,
+                        color: secondaryTextColor,
+                      ),
+                      errorStyle: TextStyle(
+                        color: theme.colorScheme.error,
+                      ),
                     ),
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
@@ -165,7 +183,9 @@ class _LoginPageState extends State<LoginPage> {
 
                   Text(
                     'Password',
-                    style: AppTextStyles.cardTitle,
+                    style: AppTextStyles.cardTitle.copyWith(
+                      color: textColor,
+                    ),
                   ),
 
                   const SizedBox(height: 8),
@@ -175,7 +195,14 @@ class _LoginPageState extends State<LoginPage> {
                     obscureText: _obscurePassword,
                     decoration: InputDecoration(
                       hintText: 'Enter your password',
-                      prefixIcon: const Icon(Icons.lock_outline),
+                      hintStyle: TextStyle(color: secondaryTextColor),
+                      prefixIcon: Icon(
+                        Icons.lock_outline,
+                        color: secondaryTextColor,
+                      ),
+                      errorStyle: TextStyle(
+                        color: theme.colorScheme.error,
+                      ),
                       suffixIcon: IconButton(
                         onPressed: () {
                           setState(() {
@@ -186,6 +213,7 @@ class _LoginPageState extends State<LoginPage> {
                           _obscurePassword
                               ? Icons.visibility_off_outlined
                               : Icons.visibility_outlined,
+                          color: secondaryTextColor,
                         ),
                       ),
                     ),

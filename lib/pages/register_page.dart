@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
-import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 
 class RegisterPage extends StatefulWidget {
@@ -100,6 +99,10 @@ class _RegisterPageState extends State<RegisterPage> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final textColor = theme.colorScheme.onSurface;
+    final secondaryTextColor = theme.colorScheme.onSurfaceVariant;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Create Account'),
@@ -117,26 +120,29 @@ class _RegisterPageState extends State<RegisterPage> {
                 Text(
                   'Join Artory',
                   style: AppTextStyles.sectionHeading.copyWith(
-                    color: AppColors.deepPlum,
+                    color: textColor,
                   ),
                 ),
 
                 const SizedBox(height: 8),
 
                 Text(
-                  'Create an account and start exploring art.',
-                  style: AppTextStyles.caption,
+                  'Join Artory and start your art journey.',
+                  style: AppTextStyles.caption.copyWith(
+                    color: secondaryTextColor,
+                  ),
                 ),
 
                 const SizedBox(height: 32),
 
-                _buildLabel('Full Name'),
+                _buildLabel('Full Name', textColor),
                 TextFormField(
                   controller: _nameController,
                   textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(
+                  decoration: _buildInputDecoration(
                     hintText: 'Enter your name',
-                    prefixIcon: Icon(Icons.person_outline),
+                    icon: Icons.person_outline,
+                    theme: theme,
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
@@ -148,13 +154,14 @@ class _RegisterPageState extends State<RegisterPage> {
 
                 const SizedBox(height: 20),
 
-                _buildLabel('Email'),
+                _buildLabel('Email', textColor),
                 TextFormField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(
+                  decoration: _buildInputDecoration(
                     hintText: 'Enter your email',
-                    prefixIcon: Icon(Icons.email_outlined),
+                    icon: Icons.email_outlined,
+                    theme: theme,
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
@@ -171,13 +178,19 @@ class _RegisterPageState extends State<RegisterPage> {
 
                 const SizedBox(height: 20),
 
-                _buildLabel('Password'),
+                _buildLabel('Password', textColor),
                 TextFormField(
                   controller: _passwordController,
                   obscureText: _obscurePassword,
                   decoration: InputDecoration(
                     hintText: 'Create a password',
-                    prefixIcon: const Icon(Icons.lock_outline),
+                    hintStyle: TextStyle(
+                      color: secondaryTextColor,
+                    ),
+                    prefixIcon: Icon(
+                      Icons.lock_outline,
+                      color: secondaryTextColor,
+                    ),
                     suffixIcon: IconButton(
                       onPressed: () {
                         setState(() {
@@ -188,7 +201,11 @@ class _RegisterPageState extends State<RegisterPage> {
                         _obscurePassword
                             ? Icons.visibility_off_outlined
                             : Icons.visibility_outlined,
+                        color: secondaryTextColor,
                       ),
+                    ),
+                    errorStyle: TextStyle(
+                      color: theme.colorScheme.error,
                     ),
                   ),
                   validator: (value) {
@@ -238,12 +255,36 @@ class _RegisterPageState extends State<RegisterPage> {
     );
   }
 
-  Widget _buildLabel(String label) {
+  Widget _buildLabel(String label, Color textColor) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Text(
         label,
-        style: AppTextStyles.cardTitle,
+        style: AppTextStyles.cardTitle.copyWith(
+          color: textColor,
+        ),
+      ),
+    );
+  }
+
+  InputDecoration _buildInputDecoration({
+    required String hintText,
+    required IconData icon,
+    required ThemeData theme,
+  }) {
+    final secondaryTextColor = theme.colorScheme.onSurfaceVariant;
+
+    return InputDecoration(
+      hintText: hintText,
+      hintStyle: TextStyle(
+        color: secondaryTextColor,
+      ),
+      prefixIcon: Icon(
+        icon,
+        color: secondaryTextColor,
+      ),
+      errorStyle: TextStyle(
+        color: theme.colorScheme.error,
       ),
     );
   }

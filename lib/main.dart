@@ -29,14 +29,11 @@ Future<void> main() async {
     MultiProvider(
       providers: [
         ChangeNotifierProvider(
-          create: (context) => ArtworkProvider(),
-        ),
-        ChangeNotifierProvider(
           create: (context) => ThemeProvider(),
         ),
       ],
       child: const ArtoryApp(),
-    )
+    ),
   );
 }
 
@@ -70,7 +67,6 @@ class AuthGate extends StatelessWidget {
     return StreamBuilder<User?>(
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, snapshot) {
-        // Menunggu status autentikasi Firebase
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
             body: Center(
@@ -79,13 +75,17 @@ class AuthGate extends StatelessWidget {
           );
         }
 
-        // Jika belum login tampilkan loginPage
-        if (snapshot.data == null) {
+        final user = snapshot.data;
+
+        if (user == null) {
           return const LoginPage();
         }
 
-        // Jika sudah login, tampilkan halaman utama
-        return const HomePage();
+        return ChangeNotifierProvider(
+          key: ValueKey(user.uid),
+          create: (context) => ArtworkProvider(),
+          child: const HomePage(),
+        );
       },
     );
   }
@@ -197,13 +197,29 @@ class _HomePageState extends State<HomePage> {
               children: [
                 Text(
                   'Oops! Something went wrong.',
-                  style: AppTextStyles.sectionHeading,
+                  style: AppTextStyles.sectionHeading.copyWith(
+                    color: theme.colorScheme.onSurface,
+                  ),
                 ),
                 const SizedBox(height: 12),
-                Text(provider.errorMessage!),
+                Text(
+                  provider.errorMessage!,
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.body.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
                 const SizedBox(height: 16),
                 ElevatedButton(
                   onPressed: provider.loadArtworks,
+                  style: ElevatedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 10,
+                    ),
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
                   child: const Text('Try Again'),
                 ),
               ],
