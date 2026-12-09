@@ -1,14 +1,20 @@
-import 'dart:convert';
-import 'package:http/http.dart' as http;
-import '../models/artwork.dart';
-import 'package:flutter/foundation.dart';
-
 import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
+
+import '../models/artwork.dart';
 
 class ArtInstituteService {
   static const String baseUrl = 'https://api.artic.edu/api/v1';
 
-  Future<List<Artwork>> fetchArtworks({int limit = 20}) async {
+  Future<List<Artwork>> fetchArtworks({
+    int limit = 20,
+    int page = 1,
+  }) async {
+    final offset = (page - 1) * limit;
+
     final url = Uri.https(
       'api.artic.edu',
       '/api/v1/artworks/search',
@@ -19,6 +25,7 @@ class ArtInstituteService {
               'field': 'image_id',
             },
           },
+          'from': offset,
           'size': limit,
           'fields': [
             'id',
@@ -34,12 +41,12 @@ class ArtInstituteService {
       },
     );
 
-
     try {
       final response = await http.get(
         url,
         headers: {
-          'AIC-User-Agent': 'Artory (contact: amelianiisrina@gmail.com)',
+          'AIC-User-Agent':
+              'Artory (contact: amelianiisrina@gmail.com)',
         },
       ).timeout(const Duration(seconds: 15));
 
@@ -49,8 +56,8 @@ class ArtInstituteService {
 
         final List<dynamic> artworkList = jsonData['data'] ?? [];
 
+        debugPrint('HALAMAN: $page');
         debugPrint('JUMLAH ARTWORK: ${artworkList.length}');
-        debugPrint('IMAGE ID PERTAMA: ${artworkList.isNotEmpty ? artworkList.first['image_id'] : 'KOSONG'}');
 
         return artworkList
             .map((item) => Artwork.fromJson(item))
@@ -62,18 +69,18 @@ class ArtInstituteService {
           'Response: ${response.body}',
         );
       }
-      } on TimeoutException {
-        throw Exception(
-          'Koneksi terlalu lama. Silakan coba lagi.',
-        );
-      } on http.ClientException {
-        throw Exception(
-          'Tidak dapat terhubung ke server.',
-        );
-      } on FormatException {
-        throw Exception(
-          'Format data dari server tidak valid.',
-        );
-      }
+    } on TimeoutException {
+      throw Exception(
+        'Koneksi terlalu lama. Silakan coba lagi.',
+      );
+    } on http.ClientException {
+      throw Exception(
+        'Tidak dapat terhubung ke server.',
+      );
+    } on FormatException {
+      throw Exception(
+        'Format data dari server tidak valid.',
+      );
+    }
   }
 }

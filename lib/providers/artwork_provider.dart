@@ -9,24 +9,49 @@ class ArtworkProvider extends ChangeNotifier {
   final ArtInstituteService _service = ArtInstituteService();
   final DatabaseService _database = DatabaseService.instance;
 
+  static const int _pageSize = 20;
+
   List<Artwork> _artworks = [];
   List<Artwork> _favorites = [];
 
   bool _isLoading = false;
+  bool _isLoadingMore = false;
+  bool _hasMore = true;
+
+  int _currentPage = 1;
+
   String? _errorMessage;
+  String? _loadMoreError;
 
   List<Artwork> get artworks => _artworks;
   List<Artwork> get favorites => _favorites;
+
   bool get isLoading => _isLoading;
+  bool get isLoadingMore => _isLoadingMore;
+  bool get hasMore => _hasMore;
+
   String? get errorMessage => _errorMessage;
+  String? get loadMoreError => _loadMoreError;
 
   Future<void> loadArtworks() async {
+    if (_isLoading) return;
+
     _isLoading = true;
     _errorMessage = null;
+    _loadMoreError = null;
+    _currentPage = 1;
+    _hasMore = true;
+
     notifyListeners();
 
     try {
-      _artworks = await _service.fetchArtworks();
+      final newArtworks = await _service.fetchArtworks(
+        limit: _pageSize,
+        page: 1,
+      );
+
+      _artworks = newArtworks;
+      _hasMore = newArtworks.length == _pageSize;
     } catch (e) {
       _errorMessage = e.toString().replaceFirst(
         RegExp(r'^(Exception:\s*)+'),
@@ -34,6 +59,48 @@ class ArtworkProvider extends ChangeNotifier {
       );
     } finally {
       _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> loadMoreArtworks() async {
+    if (_isLoading ||
+        _isLoadingMore ||
+        !_hasMore ||
+        _artworks.isEmpty) {
+      return;
+    }
+
+    _isLoadingMore = true;
+    _loadMoreError = null;
+
+    notifyListeners();
+
+    final nextPage = _currentPage + 1;
+
+    try {
+      final newArtworks = await _service.fetchArtworks(
+        limit: _pageSize,
+        page: nextPage,
+      );
+
+      final existingIds = _artworks.map((artwork) => artwork.id).toSet();
+
+      final uniqueArtworks = newArtworks.where(
+        (artwork) => !existingIds.contains(artwork.id),
+      ).toList();
+
+      _artworks.addAll(uniqueArtworks);
+
+      _currentPage = nextPage;
+      _hasMore = newArtworks.length == _pageSize;
+    } catch (e) {
+      _loadMoreError = e.toString().replaceFirst(
+        RegExp(r'^(Exception:\s*)+'),
+        '',
+      );
+    } finally {
+      _isLoadingMore = false;
       notifyListeners();
     }
   }
@@ -52,7 +119,6 @@ class ArtworkProvider extends ChangeNotifier {
 
     final favorites = await _database.getFavorites(userId);
 
-    // Pastikan akun belum berganti selama proses pemuatan.
     if (FirebaseAuth.instance.currentUser?.uid != userId) {
       return;
     }
