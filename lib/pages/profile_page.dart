@@ -115,7 +115,7 @@ class ProfilePage extends StatelessWidget {
                 applicationName: 'Artory',
                 applicationVersion: '1.0.0',
                 applicationLegalese:
-                    'An art discovery application.',
+                    '© 2026 Artory. All rights reserved.',
               );
             },
           ),
