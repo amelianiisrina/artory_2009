@@ -54,4 +54,13 @@ void main() {
 
     expect(find.byIcon(Icons.favorite), findsOneWidget);
   });
+  
+ testWidgets('should not display favorite icon when artwork is not favorited',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      createTestWidget(isFavorite: false),
+    );
+
+    expect(find.byIcon(Icons.favorite), findsNothing);
+  });
 }
