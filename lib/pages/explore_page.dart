@@ -116,7 +116,7 @@ class _ExplorePageState extends State<ExplorePage> {
           children: [
             // Search bar tetap berada di atas.
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
               child: TextField(
                 controller: _searchController,
 
@@ -172,7 +172,7 @@ class _ExplorePageState extends State<ExplorePage> {
             ),
 
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: QuizPromoCard(
                 isCompact: _isQuizCompact,
               ),

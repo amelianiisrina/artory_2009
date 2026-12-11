@@ -164,14 +164,18 @@ class _RegisterPageState extends State<RegisterPage> {
                     theme: theme,
                   ),
                   validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
+                    final email = value?.trim() ?? '';
+
+                    if (email.isEmpty) {
                       return 'Email is required.';
                     }
+
                     if (!RegExp(
-                      r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
-                    ).hasMatch(value.trim())) {
+                      r'^[^@\s]+@[^@\s.]+(?:\.[^@\s.]+)*\.[A-Za-z]{2,}$',
+                    ).hasMatch(email)) {
                       return 'Enter a valid email address.';
                     }
+
                     return null;
                   },
                 ),

@@ -193,7 +193,7 @@ class _ArtworkDetailPageState extends State<ArtworkDetailPage> {
                   const SizedBox(height: 20),
 
                   Text(
-                    'Informasi Karya',
+                    'Artwork Details',
                     style: AppTextStyles.sectionHeading.copyWith(
                       color: theme.colorScheme.onSurface,
                     ),
