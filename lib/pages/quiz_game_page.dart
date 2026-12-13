@@ -15,21 +15,31 @@ class QuizGamePage extends StatefulWidget {
 }
 
 class _QuizGamePageState extends State<QuizGamePage> {
+  // Service untuk membuat kumpulan pertanyaan kuis.
   final QuizService _quizService = QuizService();
 
+  // Menyimpan seluruh pertanyaan yang berhasil dibuat.
   List<QuizQuestion> _questions = [];
+
+  // Menyimpan jawaban pengguna.
+  // Key = indeks pertanyaan, Value = jawaban yang dipilih.
   final Map<int, String> _answers = {};
 
+  // Indeks pertanyaan yang sedang ditampilkan.
   int _currentQuestionIndex = 0;
+
   bool _isLoading = true;
   String? _errorMessage;
 
   @override
   void initState() {
     super.initState();
+
+    // Memuat pertanyaan ketika halaman pertama kali dibuat.
     _loadQuestions();
   }
 
+  // Mengambil dan menyiapkan pertanyaan dari QuizService.
   Future<void> _loadQuestions() async {
     setState(() {
       _isLoading = true;
@@ -41,6 +51,7 @@ class _QuizGamePageState extends State<QuizGamePage> {
         questionCount: 10,
       );
 
+      // Memastikan widget masih aktif sebelum memanggil setState.
       if (!mounted) return;
 
       setState(() {
@@ -50,6 +61,7 @@ class _QuizGamePageState extends State<QuizGamePage> {
     } catch (e) {
       if (!mounted) return;
 
+      // Menyimpan pesan error untuk ditampilkan kepada pengguna.
       setState(() {
         _errorMessage = e.toString().replaceFirst('Exception: ', '');
         _isLoading = false;
@@ -57,12 +69,15 @@ class _QuizGamePageState extends State<QuizGamePage> {
     }
   }
 
+  // Menyimpan jawaban pengguna untuk pertanyaan yang sedang dibuka.
   void _selectAnswer(String answer) {
     setState(() {
       _answers[_currentQuestionIndex] = answer;
     });
   }
 
+  // Berpindah ke pertanyaan berikutnya.
+  // Jika sudah berada di pertanyaan terakhir, kuis akan diselesaikan.
   void _nextQuestion() {
     if (_currentQuestionIndex < _questions.length - 1) {
       setState(() {
@@ -73,6 +88,7 @@ class _QuizGamePageState extends State<QuizGamePage> {
     }
   }
 
+  // Kembali ke pertanyaan sebelumnya.
   void _previousQuestion() {
     if (_currentQuestionIndex > 0) {
       setState(() {
@@ -81,7 +97,9 @@ class _QuizGamePageState extends State<QuizGamePage> {
     }
   }
 
+  // Mengirim data pertanyaan dan jawaban ke halaman hasil.
   void _finishQuiz() {
+    // pushReplacement mengganti halaman kuis dengan halaman hasil.
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
@@ -97,6 +115,7 @@ class _QuizGamePageState extends State<QuizGamePage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
+    // Tampilan ketika pertanyaan masih dimuat.
     if (_isLoading) {
       return Scaffold(
         appBar: AppBar(title: const Text('Guess the Artwork')),
@@ -106,6 +125,7 @@ class _QuizGamePageState extends State<QuizGamePage> {
       );
     }
 
+    // Tampilan jika terjadi kesalahan saat memuat pertanyaan.
     if (_errorMessage != null) {
       return Scaffold(
         appBar: AppBar(title: const Text('Guess the Artwork')),
@@ -126,6 +146,7 @@ class _QuizGamePageState extends State<QuizGamePage> {
                 ),
                 const SizedBox(height: 20),
                 ElevatedButton(
+                  // Memanggil kembali proses pemuatan pertanyaan.
                   onPressed: _loadQuestions,
                   child: const Text('Try Again'),
                 ),
@@ -136,6 +157,7 @@ class _QuizGamePageState extends State<QuizGamePage> {
       );
     }
 
+    // Menangani kondisi ketika tidak ada pertanyaan yang tersedia.
     if (_questions.isEmpty) {
       return const Scaffold(
         body: Center(
@@ -144,8 +166,13 @@ class _QuizGamePageState extends State<QuizGamePage> {
       );
     }
 
+    // Mengambil data pertanyaan berdasarkan indeks yang sedang aktif.
     final question = _questions[_currentQuestionIndex];
+
+    // Mengambil jawaban yang sebelumnya dipilih untuk pertanyaan ini.
     final selectedAnswer = _answers[_currentQuestionIndex];
+
+    // Menghitung progres kuis dalam bentuk nilai 0 sampai 1.
     final progress = (_currentQuestionIndex + 1) / _questions.length;
 
     return Scaffold(
@@ -161,7 +188,7 @@ class _QuizGamePageState extends State<QuizGamePage> {
       body: SafeArea(
         child: Column(
           children: [
-            // Progress indicator.
+            // Menampilkan nomor pertanyaan dan progres kuis.
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 12, 24, 20),
               child: Column(
@@ -200,7 +227,7 @@ class _QuizGamePageState extends State<QuizGamePage> {
               ),
             ),
 
-            // Artwork and question.
+            // Menampilkan gambar artwork dan teks pertanyaan.
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -219,6 +246,7 @@ class _QuizGamePageState extends State<QuizGamePage> {
                           },
                           fit: BoxFit.cover,
                           loadingBuilder: (context, child, progress) {
+                            // Menampilkan indikator selama gambar dimuat.
                             if (progress == null) return child;
 
                             return const Center(
@@ -226,6 +254,7 @@ class _QuizGamePageState extends State<QuizGamePage> {
                             );
                           },
                           errorBuilder: (context, error, stackTrace) {
+                            // Menampilkan ikon pengganti jika gambar gagal dimuat.
                             return Container(
                               color: theme.colorScheme.surfaceContainerHighest,
                               child: const Center(
@@ -242,6 +271,7 @@ class _QuizGamePageState extends State<QuizGamePage> {
 
                     const SizedBox(height: 24),
 
+                    // Teks pertanyaan diperoleh dari getter questionText.
                     Text(
                       question.questionText,
                       style: AppTextStyles.pageHeading.copyWith(
@@ -260,19 +290,22 @@ class _QuizGamePageState extends State<QuizGamePage> {
 
                     const SizedBox(height: 20),
 
-                    // Answer options.
+                    // Membuat widget pilihan jawaban dari setiap elemen options.
                     ...question.options.map((option) {
+                      // Memeriksa apakah pilihan ini sudah dipilih pengguna.
                       final isSelected = selectedAnswer == option;
 
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 12),
                         child: InkWell(
+                          // Menyimpan pilihan pengguna ketika ditekan.
                           onTap: () => _selectAnswer(option),
                           borderRadius: BorderRadius.circular(14),
                           child: Container(
                             width: double.infinity,
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
+                              // Tampilan berbeda untuk pilihan yang sedang dipilih.
                               color: isSelected
                                   ? AppColors.lavender.withValues(alpha: 0.35)
                                   : theme.colorScheme.surface,
@@ -297,6 +330,7 @@ class _QuizGamePageState extends State<QuizGamePage> {
                                     ),
                                   ),
                                 ),
+                                // Ikon centang hanya muncul pada pilihan aktif.
                                 if (isSelected)
                                   const Icon(
                                     Icons.check_circle,
@@ -314,11 +348,12 @@ class _QuizGamePageState extends State<QuizGamePage> {
               ),
             ),
 
-            // Navigation buttons.
+            // Tombol navigasi untuk berpindah antarpertanyaan.
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 12, 24, 20),
               child: Row(
                 children: [
+                  // Tombol Previous hanya muncul jika bukan pertanyaan pertama.
                   if (_currentQuestionIndex > 0) ...[
                     Expanded(
                       child: OutlinedButton(
@@ -330,6 +365,7 @@ class _QuizGamePageState extends State<QuizGamePage> {
                   ],
                   Expanded(
                     child: ElevatedButton(
+                      // Tombol tidak aktif jika pengguna belum memilih jawaban.
                       onPressed:
                           selectedAnswer == null ? null : _nextQuestion,
                       style: ElevatedButton.styleFrom(
@@ -337,6 +373,7 @@ class _QuizGamePageState extends State<QuizGamePage> {
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 16),
                       ),
+                      // Tombol berubah menjadi Finish pada pertanyaan terakhir.
                       child: Text(
                         _currentQuestionIndex == _questions.length - 1
                             ? 'Finish'

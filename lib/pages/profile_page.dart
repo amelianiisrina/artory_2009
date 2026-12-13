@@ -11,6 +11,7 @@ class ProfilePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Mengambil konfigurasi tema dan informasi pengguna yang sedang login.
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final user = FirebaseAuth.instance.currentUser;
@@ -22,7 +23,8 @@ class ProfilePage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          // Profile Header
+          // PROFILE HEADER
+          // Menampilkan identitas aplikasi dan email pengguna.
           Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
@@ -54,6 +56,7 @@ class ProfilePage extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 4),
+                // Operator ?? menggunakan teks alternatif jika email bernilai null.
                 Text(
                   user?.email ?? 'Your personal art space',
                   style: AppTextStyles.caption.copyWith(
@@ -69,6 +72,8 @@ class ProfilePage extends StatelessWidget {
           // PREFERENCES
           _buildSectionTitle(context, 'PREFERENCES'),
 
+          // Consumer mendengarkan perubahan pada ThemeProvider.
+          // Widget di dalam builder akan dibangun ulang ketika state berubah.
           Consumer<ThemeProvider>(
             builder: (context, themeProvider, child) {
               return SwitchListTile(
@@ -92,7 +97,11 @@ class ProfilePage extends StatelessWidget {
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
+
+                // Nilai switch mengikuti state Dark Mode dari Provider.
                 value: themeProvider.isDarkMode,
+
+                // Memanggil toggleTheme ketika pengguna mengubah switch.
                 onChanged: themeProvider.toggleTheme,
                 activeTrackColor: theme.colorScheme.primary,
               );
@@ -110,6 +119,7 @@ class ProfilePage extends StatelessWidget {
             title: 'About Artory',
             subtitle: 'Learn more about this application',
             onTap: () {
+              // Menampilkan dialog informasi aplikasi.
               showAboutDialog(
                 context: context,
                 applicationName: 'Artory',
@@ -132,6 +142,8 @@ class ProfilePage extends StatelessWidget {
             subtitle: 'Sign out of your account',
             iconColor: AppColors.berry,
             onTap: () async {
+              // Menampilkan dialog konfirmasi sebelum logout.
+              // Hasil dialog berupa true, false, atau null.
               final shouldLogout = await showDialog<bool>(
                 context: context,
                 builder: (context) => AlertDialog(
@@ -141,10 +153,12 @@ class ProfilePage extends StatelessWidget {
                   ),
                   actions: [
                     TextButton(
+                      // Mengembalikan false jika pengguna membatalkan.
                       onPressed: () => Navigator.pop(context, false),
                       child: const Text('Cancel'),
                     ),
                     TextButton(
+                      // Mengembalikan true jika pengguna menyetujui.
                       onPressed: () => Navigator.pop(context, true),
                       child: const Text('Log Out'),
                     ),
@@ -152,6 +166,7 @@ class ProfilePage extends StatelessWidget {
                 ),
               );
 
+              // Logout hanya dijalankan jika pengguna memilih Log Out.
               if (shouldLogout == true) {
                 await FirebaseAuth.instance.signOut();
               }
@@ -173,6 +188,8 @@ class ProfilePage extends StatelessWidget {
     );
   }
 
+  // Helper untuk membuat judul setiap bagian agar tidak perlu
+  // menulis struktur widget yang sama berulang kali.
   Widget _buildSectionTitle(BuildContext context, String title) {
     final theme = Theme.of(context);
 
@@ -187,6 +204,8 @@ class ProfilePage extends StatelessWidget {
     );
   }
 
+  // Helper untuk membuat item menu dengan tampilan yang konsisten.
+  // Parameter required wajib diberikan, sedangkan iconColor bersifat opsional.
   Widget _buildMenuItem({
     required BuildContext context,
     required IconData icon,
@@ -204,6 +223,7 @@ class ProfilePage extends StatelessWidget {
       ),
       leading: Icon(
         icon,
+        // Menggunakan warna khusus jika tersedia, selain itu memakai warna tema.
         color: iconColor ?? theme.colorScheme.onSurface,
       ),
       title: Text(
@@ -222,6 +242,8 @@ class ProfilePage extends StatelessWidget {
         Icons.chevron_right,
         color: theme.colorScheme.onSurfaceVariant,
       ),
+
+      // Menjalankan callback yang diberikan ketika item ditekan.
       onTap: onTap,
     );
   }

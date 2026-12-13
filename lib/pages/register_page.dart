@@ -11,53 +11,70 @@ class RegisterPage extends StatefulWidget {
 }
 
 class _RegisterPageState extends State<RegisterPage> {
+  // Key untuk mengidentifikasi dan memvalidasi Form.
   final _formKey = GlobalKey<FormState>();
 
+  // Controller untuk mengambil input nama, email, dan password.
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
 
+  // Mengatur status loading dan visibilitas password.
   bool _isLoading = false;
   bool _obscurePassword = true;
 
   @override
   void dispose() {
+    // Melepaskan seluruh controller ketika widget tidak digunakan.
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
 
+  // Memproses pembuatan akun menggunakan Firebase Authentication.
   Future<void> _register() async {
+    // Memastikan seluruh input lolos validasi sebelum registrasi.
     if (!_formKey.currentState!.validate()) return;
 
+    // Mengaktifkan loading selama proses registrasi.
     setState(() {
       _isLoading = true;
     });
 
     try {
+      // Membuat akun baru menggunakan email dan password.
+      // Firebase mengembalikan UserCredential berisi informasi akun.
       final credential = await FirebaseAuth.instance
           .createUserWithEmailAndPassword(
         email: _emailController.text.trim(),
         password: _passwordController.text,
       );
 
+      // Menyimpan nama pengguna sebagai display name di Firebase.
+      // Operator ?. memastikan method hanya dipanggil
+      // jika credential.user tidak bernilai null.
       await credential.user?.updateDisplayName(
         _nameController.text.trim(),
       );
 
+      // Memastikan widget masih terpasang sebelum menggunakan context.
       if (!mounted) return;
 
+      // Memberikan notifikasi bahwa akun berhasil dibuat.
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Account created successfully!'),
         ),
       );
 
+      // Kembali ke halaman Login setelah registrasi berhasil.
       Navigator.pop(context);
     } on FirebaseAuthException catch (e) {
+      // Menangani error khusus dari Firebase Authentication.
       if (!mounted) return;
 
+      // Menyesuaikan pesan berdasarkan kode error Firebase.
       String message;
 
       switch (e.code) {
@@ -77,10 +94,12 @@ class _RegisterPageState extends State<RegisterPage> {
           message = e.message ?? 'Registration failed.';
       }
 
+      // Menampilkan pesan error kepada pengguna.
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(message)),
       );
     } catch (e) {
+      // Menangani error lain di luar FirebaseAuthException.
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -89,6 +108,8 @@ class _RegisterPageState extends State<RegisterPage> {
         ),
       );
     } finally {
+      // Mengembalikan status loading setelah proses selesai,
+      // baik registrasi berhasil maupun gagal.
       if (mounted) {
         setState(() {
           _isLoading = false;
@@ -99,6 +120,7 @@ class _RegisterPageState extends State<RegisterPage> {
 
   @override
   Widget build(BuildContext context) {
+    // Mengambil warna berdasarkan tema aplikasi yang aktif.
     final theme = Theme.of(context);
     final textColor = theme.colorScheme.onSurface;
     final secondaryTextColor = theme.colorScheme.onSurfaceVariant;
@@ -111,6 +133,7 @@ class _RegisterPageState extends State<RegisterPage> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Form(
+            // Menghubungkan Form dengan GlobalKey untuk validasi.
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -144,6 +167,8 @@ class _RegisterPageState extends State<RegisterPage> {
                     icon: Icons.person_outline,
                     theme: theme,
                   ),
+
+                  // Nama wajib diisi dan tidak boleh hanya berisi spasi.
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
                       return 'Name is required.';
@@ -163,6 +188,9 @@ class _RegisterPageState extends State<RegisterPage> {
                     icon: Icons.email_outlined,
                     theme: theme,
                   ),
+
+                  // Memeriksa apakah email kosong atau tidak
+                  // sesuai pola format email yang digunakan.
                   validator: (value) {
                     final email = value?.trim() ?? '';
 
@@ -195,6 +223,8 @@ class _RegisterPageState extends State<RegisterPage> {
                       Icons.lock_outline,
                       color: secondaryTextColor,
                     ),
+
+                    // Tombol untuk mengubah visibilitas password.
                     suffixIcon: IconButton(
                       onPressed: () {
                         setState(() {
@@ -212,6 +242,8 @@ class _RegisterPageState extends State<RegisterPage> {
                       color: theme.colorScheme.error,
                     ),
                   ),
+
+                  // Password wajib diisi dan minimal 6 karakter.
                   validator: (value) {
                     if (value == null || value.isEmpty) {
                       return 'Password is required.';
@@ -228,6 +260,7 @@ class _RegisterPageState extends State<RegisterPage> {
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
+                    // Menonaktifkan tombol selama proses registrasi.
                     onPressed: _isLoading ? null : _register,
                     child: _isLoading
                         ? const SizedBox(
@@ -245,6 +278,7 @@ class _RegisterPageState extends State<RegisterPage> {
 
                 Center(
                   child: TextButton(
+                    // Kembali ke halaman sebelumnya, yaitu Login.
                     onPressed: () => Navigator.pop(context),
                     child: const Text(
                       'Already have an account? Log In',
@@ -259,6 +293,7 @@ class _RegisterPageState extends State<RegisterPage> {
     );
   }
 
+  // Helper untuk membuat label input dengan style yang konsisten.
   Widget _buildLabel(String label, Color textColor) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
@@ -271,6 +306,8 @@ class _RegisterPageState extends State<RegisterPage> {
     );
   }
 
+  // Helper untuk membuat InputDecoration agar konfigurasi
+  // hint, icon, dan error style tidak perlu ditulis berulang.
   InputDecoration _buildInputDecoration({
     required String hintText,
     required IconData icon,

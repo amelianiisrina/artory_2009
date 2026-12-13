@@ -8,6 +8,7 @@ import '../theme/app_text_styles.dart';
 import '../providers/artwork_provider.dart';
 
 class ArtworkDetailPage extends StatefulWidget {
+  // Menyimpan data artwork yang dikirim dari halaman sebelumnya.
   final Artwork artwork;
 
   const ArtworkDetailPage({
@@ -20,21 +21,28 @@ class ArtworkDetailPage extends StatefulWidget {
 }
 
 class _ArtworkDetailPageState extends State<ArtworkDetailPage> {
+  // Controller untuk memantau posisi scroll halaman detail.
   final ScrollController _scrollController = ScrollController();
 
+  // Mengatur apakah judul artwork ditampilkan pada AppBar.
   bool _showTitle = false;
 
   @override
   void initState() {
     super.initState();
+
+    // Memasang listener untuk memantau perubahan posisi scroll.
     _scrollController.addListener(_handleScroll);
   }
 
+  // Mengatur kemunculan judul berdasarkan posisi scroll.
   void _handleScroll() {
+    // Judul akan muncul ketika scroll melewati 320 pixel.
     const threshold = 320.0;
 
     final shouldShowTitle = _scrollController.offset > threshold;
 
+    // Memperbarui state hanya jika kondisi tampilnya judul berubah.
     if (shouldShowTitle != _showTitle) {
       setState(() {
         _showTitle = shouldShowTitle;
@@ -44,6 +52,7 @@ class _ArtworkDetailPageState extends State<ArtworkDetailPage> {
 
   @override
   void dispose() {
+    // Melepaskan listener dan controller ketika halaman ditutup.
     _scrollController.removeListener(_handleScroll);
     _scrollController.dispose();
     super.dispose();
@@ -51,7 +60,10 @@ class _ArtworkDetailPageState extends State<ArtworkDetailPage> {
 
   @override
   Widget build(BuildContext context) {
+    // Mengambil data artwork yang diterima melalui constructor.
     final artwork = widget.artwork;
+
+    // Mendengarkan perubahan ArtworkProvider untuk memperbarui ikon favorit.
     final provider = context.watch<ArtworkProvider>();
     final isFavorite = provider.isFavorite(artwork.id);
 
@@ -62,11 +74,14 @@ class _ArtworkDetailPageState extends State<ArtworkDetailPage> {
       body: CustomScrollView(
         controller: _scrollController,
         slivers: [
+          // SliverAppBar dapat berubah ukuran mengikuti posisi scroll.
           SliverAppBar(
             expandedHeight: 380,
             pinned: true,
             backgroundColor: theme.scaffoldBackgroundColor,
             foregroundColor: theme.colorScheme.onSurface,
+
+            // Judul muncul secara bertahap setelah melewati threshold.
             title: AnimatedOpacity(
               opacity: _showTitle ? 1 : 0,
               duration: const Duration(milliseconds: 250),
@@ -81,12 +96,17 @@ class _ArtworkDetailPageState extends State<ArtworkDetailPage> {
             ),
             centerTitle: true,
             actions: [
+              // Tombol untuk menambah atau menghapus artwork dari favorit.
               IconButton(
                 onPressed: () {
+                  // Menggunakan read untuk memanggil fungsi Provider
+                  // tanpa membuat callback ini berlangganan perubahan state.
                   context
                       .read<ArtworkProvider>()
                       .toggleFavorite(artwork);
                 },
+
+                // Ikon mengikuti status favorit artwork saat ini.
                 icon: Icon(
                   isFavorite
                       ? Icons.favorite
@@ -97,10 +117,14 @@ class _ArtworkDetailPageState extends State<ArtworkDetailPage> {
                 ),
               ),
             ],
+
+            // Bagian fleksibel AppBar yang menampilkan gambar artwork.
             flexibleSpace: FlexibleSpaceBar(
               background: Stack(
                 fit: StackFit.expand,
                 children: [
+                  // Hero membuat transisi gambar antarhalaman menjadi animasi.
+                  // Tag harus sama dengan Hero pada ArtworkCard.
                   Hero(
                     tag: 'artwork-${artwork.id}',
                     child: artwork.imageUrl.isNotEmpty
@@ -111,6 +135,8 @@ class _ArtworkDetailPageState extends State<ArtworkDetailPage> {
                                   'Artory (contact: amelianiisrina@gmail.com)',
                             },
                             fit: BoxFit.cover,
+
+                            // Menampilkan placeholder selama gambar dimuat.
                             loadingBuilder: (context, child, loadingProgress) {
                               if (loadingProgress == null) {
                                 return child;
@@ -128,6 +154,7 @@ class _ArtworkDetailPageState extends State<ArtworkDetailPage> {
                               );
                             },
 
+                            // Menampilkan fallback jika gambar gagal dimuat.
                             errorBuilder: (context, error, stackTrace) {
                               return Container(
                                 color: AppColors.lavender,
@@ -136,6 +163,7 @@ class _ArtworkDetailPageState extends State<ArtworkDetailPage> {
                             },
                           )
                         : Container(
+                            // Fallback jika URL gambar kosong.
                             color: AppColors.lavender,
                             child: const Icon(
                               Icons.image_not_supported,
@@ -144,6 +172,7 @@ class _ArtworkDetailPageState extends State<ArtworkDetailPage> {
                   ),
 
                   // Gradient transition at the bottom of artwork
+                  // Memberikan transisi visual antara gambar dan konten.
                   Positioned(
                     left: 0,
                     right: 0,
@@ -167,12 +196,15 @@ class _ArtworkDetailPageState extends State<ArtworkDetailPage> {
             ),
           ),
 
+          // SliverToBoxAdapter digunakan untuk memasukkan
+          // konten widget biasa ke dalam CustomScrollView.
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.all(20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Menampilkan judul dan nama seniman.
                   Text(
                     artwork.title,
                     style: AppTextStyles.artworkTitle.copyWith(
@@ -192,6 +224,7 @@ class _ArtworkDetailPageState extends State<ArtworkDetailPage> {
                   const Divider(),
                   const SizedBox(height: 20),
 
+                  // Bagian informasi tambahan artwork.
                   Text(
                     'Artwork Details',
                     style: AppTextStyles.sectionHeading.copyWith(
@@ -200,6 +233,8 @@ class _ArtworkDetailPageState extends State<ArtworkDetailPage> {
                   ),
                   const SizedBox(height: 16),
 
+                  // Menggunakan helper untuk menampilkan informasi.
+                  // Data kosong atau tidak diketahui akan disembunyikan.
                   _buildInfo('Date', artwork.date),
                   _buildInfo('Medium', artwork.medium),
                   _buildInfo('Place of Origin', artwork.placeOfOrigin),
@@ -208,6 +243,7 @@ class _ArtworkDetailPageState extends State<ArtworkDetailPage> {
                   const Divider(),
                   const SizedBox(height: 20),
 
+                  // Bagian deskripsi artwork.
                   Text(
                     'About this Artwork',
                     style: AppTextStyles.sectionHeading.copyWith(
@@ -216,6 +252,8 @@ class _ArtworkDetailPageState extends State<ArtworkDetailPage> {
                   ),
                   const SizedBox(height: 8),
 
+                  // Package flutter_html digunakan untuk merender
+                  // deskripsi yang mengandung format HTML.
                   Html(
                     data: artwork.description,
                     style: {
@@ -240,7 +278,10 @@ class _ArtworkDetailPageState extends State<ArtworkDetailPage> {
     );
   }
 
+  // Helper untuk menampilkan satu informasi artwork.
   Widget _buildInfo(String label, String? value) {
+    // Menyembunyikan informasi jika null, kosong,
+    // atau diawali dengan teks "unknown".
     if (value == null ||
         value.trim().isEmpty ||
         value.toLowerCase().startsWith('unknown')) {
@@ -254,6 +295,7 @@ class _ArtworkDetailPageState extends State<ArtworkDetailPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Label informasi, misalnya Date atau Medium.
           Text(
             label,
             style: AppTextStyles.caption.copyWith(
@@ -261,6 +303,8 @@ class _ArtworkDetailPageState extends State<ArtworkDetailPage> {
             ),
           ),
           const SizedBox(height: 4),
+
+          // Nilai informasi artwork.
           Text(
             value,
             style: AppTextStyles.body.copyWith(

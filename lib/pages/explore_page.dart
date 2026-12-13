@@ -16,33 +16,47 @@ class ExplorePage extends StatefulWidget {
 }
 
 class _ExplorePageState extends State<ExplorePage> {
+  // Controller untuk membaca dan mengatur isi kolom pencarian.
   final TextEditingController _searchController =
       TextEditingController();
 
+  // Controller untuk memantau posisi scroll pada grid artwork.
   final ScrollController _gridScrollController = ScrollController();
 
+  // Mengatur apakah kartu promosi quiz ditampilkan dalam ukuran compact.
   bool _isQuizCompact = false;
+
+  // Menyimpan kata kunci pencarian yang dimasukkan pengguna.
   String _searchQuery = '';
 
   @override
   void initState() {
     super.initState();
+
+    // Memasang listener agar posisi scroll dapat dipantau.
     _gridScrollController.addListener(_handleGridScroll);
   }
 
   @override
   void dispose() {
+    // Melepaskan controller untuk mencegah kebocoran resource.
     _searchController.dispose();
     _gridScrollController.dispose();
     super.dispose();
   }
 
+  // Dipanggil setiap kali posisi scroll berubah.
   void _handleGridScroll() {
+    // Memastikan ScrollController sudah terhubung ke scrollable widget.
     if (!_gridScrollController.hasClients) return;
 
+    // Mengambil jarak scroll dari posisi paling atas.
     final offset = _gridScrollController.offset;
+
+    // Quiz menjadi compact ketika pengguna scroll lebih dari 40 pixel.
     final shouldCompact = offset > 40;
 
+    // setState hanya dipanggil jika status compact berubah.
     if (shouldCompact != _isQuizCompact) {
       setState(() {
         _isQuizCompact = shouldCompact;
@@ -52,6 +66,9 @@ class _ExplorePageState extends State<ExplorePage> {
     // Ambil data berikutnya saat mendekati bagian bawah grid.
     final position = _gridScrollController.position;
 
+    // extentAfter adalah jarak yang masih tersisa
+    // antara posisi scroll sekarang dan akhir konten.
+    // Jika kurang dari 500 pixel, minta halaman data berikutnya.
     if (position.extentAfter < 500) {
       context.read<ArtworkProvider>().loadMoreArtworks();
     }
@@ -59,16 +76,21 @@ class _ExplorePageState extends State<ExplorePage> {
 
   @override
   Widget build(BuildContext context) {
+    // Consumer mendengarkan perubahan state ArtworkProvider.
+    // UI di dalam builder dibangun ulang ketika Provider memberi notifikasi.
     return Consumer<ArtworkProvider>(
       builder: (context, provider, child) {
         final theme = Theme.of(context);
 
+        // Menampilkan loading saat data pertama kali dimuat.
         if (provider.isLoading && provider.artworks.isEmpty) {
           return const Center(
             child: CircularProgressIndicator(),
           );
         }
 
+        // Menampilkan pesan error dan tombol retry
+        // jika pengambilan data pertama gagal.
         if (provider.errorMessage != null &&
             provider.artworks.isEmpty) {
           return Center(
@@ -91,6 +113,7 @@ class _ExplorePageState extends State<ExplorePage> {
                 ),
                 const SizedBox(height: 16),
                 ElevatedButton(
+                  // Mengulang proses pengambilan data dari halaman pertama.
                   onPressed: provider.loadArtworks,
                   child: const Text('Try Again'),
                 ),
@@ -99,14 +122,19 @@ class _ExplorePageState extends State<ExplorePage> {
           );
         }
 
+        // Menampilkan pesan jika tidak ada data artwork.
         if (provider.artworks.isEmpty) {
           return const Center(
             child: Text('No artworks found.'),
           );
         }
 
+        // Normalisasi kata kunci agar pencarian tidak
+        // terpengaruh spasi di awal/akhir dan huruf besar/kecil.
         final query = _searchQuery.trim().toLowerCase();
 
+        // Melakukan pencarian lokal berdasarkan judul atau nama seniman.
+        // Data yang dicari hanya artwork yang sudah tersedia di Provider.
         final filteredArtworks = provider.artworks.where((artwork) {
           return artwork.title.toLowerCase().contains(query) ||
               artwork.artist.toLowerCase().contains(query);
@@ -114,7 +142,8 @@ class _ExplorePageState extends State<ExplorePage> {
 
         return Column(
           children: [
-            // Search bar tetap berada di atas.
+            // SEARCH BAR
+            // Search bar tetap berada di atas dan tidak ikut scroll.
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
               child: TextField(
@@ -124,6 +153,8 @@ class _ExplorePageState extends State<ExplorePage> {
                   color: AppColors.deepPlum,
                 ),
                 cursorColor: AppColors.deepPlum,
+
+                // Memperbarui kata kunci setiap kali pengguna mengetik.
                 onChanged: (value) {
                   setState(() {
                     _searchQuery = value;
@@ -138,9 +169,12 @@ class _ExplorePageState extends State<ExplorePage> {
                     Icons.search,
                     color: AppColors.deepPlum,
                   ),
+
+                  // Tombol clear hanya muncul jika pencarian tidak kosong.
                   suffixIcon: _searchQuery.isNotEmpty
                       ? IconButton(
                           onPressed: () {
+                            // Mengosongkan isi TextField dan kata kunci.
                             _searchController.clear();
                             setState(() {
                               _searchQuery = '';
@@ -171,6 +205,8 @@ class _ExplorePageState extends State<ExplorePage> {
               ),
             ),
 
+            // Kartu promosi quiz menerima status compact
+            // berdasarkan posisi scroll pengguna.
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: QuizPromoCard(
@@ -178,10 +214,12 @@ class _ExplorePageState extends State<ExplorePage> {
               ),
             ),
 
+            // Expanded memberikan sisa ruang layar untuk area grid.
             Expanded(
               child: CustomScrollView(
                 controller: _gridScrollController,
                 slivers: [
+                  // Menampilkan empty state jika tidak ada hasil pencarian.
                   if (filteredArtworks.isEmpty)
                     SliverFillRemaining(
                       hasScrollBody: false,
@@ -209,17 +247,22 @@ class _ExplorePageState extends State<ExplorePage> {
                       ),
                     )
                   else
+                    // SliverGrid menampilkan artwork dalam bentuk grid
+                    // yang menjadi bagian dari CustomScrollView.
                     SliverPadding(
                       padding: const EdgeInsets.fromLTRB(
                         16, 4, 16, 16,
                       ),
                       sliver: SliverGrid(
+                        // Membuat item grid berdasarkan index.
                         delegate: SliverChildBuilderDelegate(
                           (context, index) {
                             final artwork = filteredArtworks[index];
 
                             return ArtworkCard(
                               artwork: artwork,
+
+                              // Memeriksa apakah artwork sudah difavoritkan.
                               isFavorite: provider.isFavorite(artwork.id),
                             );
                           },
@@ -235,7 +278,7 @@ class _ExplorePageState extends State<ExplorePage> {
                       ),
                     ),
 
-                  // Indikator loading halaman berikutnya.
+                  // Indikator loading ketika halaman berikutnya sedang dimuat.
                   if (provider.isLoadingMore)
                     const SliverToBoxAdapter(
                       child: Padding(
@@ -246,7 +289,7 @@ class _ExplorePageState extends State<ExplorePage> {
                       ),
                     )
 
-                  // Error saat mengambil halaman berikutnya.
+                  // Menampilkan error jika pengambilan halaman berikutnya gagal.
                   else if (provider.loadMoreError != null)
                     SliverToBoxAdapter(
                       child: Padding(
@@ -261,6 +304,7 @@ class _ExplorePageState extends State<ExplorePage> {
                             ),
                             const SizedBox(height: 8),
                             TextButton(
+                              // Mengulang pengambilan halaman berikutnya.
                               onPressed: provider.loadMoreArtworks,
                               child: const Text('Try Again'),
                             ),
@@ -269,7 +313,7 @@ class _ExplorePageState extends State<ExplorePage> {
                       ),
                     )
 
-                  // Penanda bahwa data sudah habis.
+                  // Menampilkan penanda jika seluruh data sudah dimuat.
                   else if (!provider.hasMore)
                     SliverToBoxAdapter(
                       child: Padding(

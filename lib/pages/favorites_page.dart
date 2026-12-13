@@ -11,7 +11,11 @@ class FavoritesPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Mengakses ArtworkProvider sekaligus mendengarkan
+    // perubahan state agar halaman diperbarui otomatis.
     final provider = context.watch<ArtworkProvider>();
+
+    // Mengambil daftar artwork yang sudah disimpan sebagai favorit.
     final favorites = provider.favorites;
     final theme = Theme.of(context);
 
@@ -27,6 +31,9 @@ class FavoritesPage extends StatelessWidget {
           ),
         ),
       ),
+
+      // Menampilkan empty state jika belum ada artwork favorit.
+      // Jika tersedia, tampilkan dalam bentuk grid.
       body: favorites.isEmpty
           ? Center(
               child: Column(
@@ -55,6 +62,8 @@ class FavoritesPage extends StatelessWidget {
               ),
             )
           : GridView.builder(
+              // Menampilkan artwork menggunakan grid dua kolom.
+              // Builder membuat item secara bertahap sesuai kebutuhan.
               padding: const EdgeInsets.all(16),
               itemCount: favorites.length,
               gridDelegate:
@@ -65,11 +74,18 @@ class FavoritesPage extends StatelessWidget {
                 childAspectRatio: 0.65,
               ),
               itemBuilder: (context, index) {
+                // Mengambil artwork berdasarkan index dalam daftar favorit.
                 final artwork = favorites[index];
 
+                // Dismissible memungkinkan item dihapus dengan swipe.
                 return Dismissible(
+                  // Key unik untuk mengidentifikasi setiap item.
                   key: ValueKey(artwork.id),
+
+                  // Swipe hanya diperbolehkan dari kanan ke kiri.
                   direction: DismissDirection.endToStart,
+
+                  // Tampilan latar ketika item digeser.
                   background: Container(
                     alignment: Alignment.centerRight,
                     padding: const EdgeInsets.only(right: 20),
@@ -82,9 +98,14 @@ class FavoritesPage extends StatelessWidget {
                       color: Colors.white,
                     ),
                   ),
+
+                  // Menghapus artwork dari daftar favorit melalui Provider.
                   onDismissed: (_) {
                     provider.toggleFavorite(artwork);
                   },
+
+                  // Menggunakan kembali widget ArtworkCard
+                  // untuk menampilkan informasi artwork.
                   child: ArtworkCard(
                     artwork: artwork,
                     isFavorite: true,

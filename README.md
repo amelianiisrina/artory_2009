@@ -74,6 +74,7 @@ assets/
 test/
 ├── models/
 ├── services/
+├── pages/
 └── widget_test.dart
 ```
 

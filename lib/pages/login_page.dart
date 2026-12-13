@@ -12,29 +12,40 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
+  // Key untuk mengidentifikasi dan memvalidasi Form.
   final _formKey = GlobalKey<FormState>();
 
+  // Controller untuk mengambil dan mengelola input pengguna.
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
 
+  // Mengatur status loading dan visibilitas password.
   bool _isLoading = false;
   bool _obscurePassword = true;
 
   @override
   void dispose() {
+    // Melepaskan controller ketika widget tidak lagi digunakan
+    // agar tidak menyebabkan kebocoran resource.
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
 
+  // Memproses login menggunakan Firebase Authentication.
   Future<void> _login() async {
+    // Memeriksa seluruh validator pada Form.
+    // Jika ada input tidak valid, proses login dihentikan.
     if (!_formKey.currentState!.validate()) return;
 
+    // Mengubah status tombol menjadi loading selama proses login.
     setState(() {
       _isLoading = true;
     });
 
     try {
+      // Mengirim email dan password ke Firebase Authentication.
+      // trim() menghapus spasi di awal dan akhir email.
       await FirebaseAuth.instance.signInWithEmailAndPassword(
         email: _emailController.text.trim(),
         password: _passwordController.text,
@@ -43,8 +54,10 @@ class _LoginPageState extends State<LoginPage> {
       // AuthGate otomatis menampilkan HomePage
       // setelah status autentikasi berubah.
     } on FirebaseAuthException catch (e) {
+      // Memastikan widget masih terpasang sebelum menggunakan context.
       if (!mounted) return;
 
+      // Menyesuaikan pesan error berdasarkan kode dari Firebase.
       String message;
 
       switch (e.code) {
@@ -69,10 +82,12 @@ class _LoginPageState extends State<LoginPage> {
           message = e.message ?? 'Login failed. Please try again.';
       }
 
+      // Menampilkan pesan error kepada pengguna.
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(message)),
       );
     } catch (e) {
+      // Menangani error lain di luar FirebaseAuthException.
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -81,6 +96,9 @@ class _LoginPageState extends State<LoginPage> {
         ),
       );
     } finally {
+      // Tetap mengembalikan status loading setelah proses selesai,
+      // baik login berhasil maupun gagal.
+      // mounted memastikan widget masih ada sebelum setState.
       if (mounted) {
         setState(() {
           _isLoading = false;
@@ -91,6 +109,7 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
+    // Mengambil warna berdasarkan tema aplikasi yang sedang aktif.
     final theme = Theme.of(context);
     final textColor = theme.colorScheme.onSurface;
     final secondaryTextColor = theme.colorScheme.onSurfaceVariant;
@@ -101,6 +120,8 @@ class _LoginPageState extends State<LoginPage> {
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child: Form(
+              // Menghubungkan Form dengan GlobalKey agar
+              // validator dapat dijalankan melalui _formKey.
               key: _formKey,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -153,6 +174,7 @@ class _LoginPageState extends State<LoginPage> {
                   const SizedBox(height: 8),
 
                   TextFormField(
+                    // Menghubungkan input email dengan controller.
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
                     decoration: InputDecoration(
@@ -166,6 +188,9 @@ class _LoginPageState extends State<LoginPage> {
                         color: theme.colorScheme.error,
                       ),
                     ),
+
+                    // Validator memeriksa apakah email kosong
+                    // atau tidak sesuai pola format email sederhana.
                     validator: (value) {
                       if (value == null || value.trim().isEmpty) {
                         return 'Email is required.';
@@ -192,6 +217,8 @@ class _LoginPageState extends State<LoginPage> {
 
                   TextFormField(
                     controller: _passwordController,
+
+                    // Menyembunyikan atau menampilkan karakter password.
                     obscureText: _obscurePassword,
                     decoration: InputDecoration(
                       hintText: 'Enter your password',
@@ -203,6 +230,8 @@ class _LoginPageState extends State<LoginPage> {
                       errorStyle: TextStyle(
                         color: theme.colorScheme.error,
                       ),
+
+                      // Tombol untuk mengubah visibilitas password.
                       suffixIcon: IconButton(
                         onPressed: () {
                           setState(() {
@@ -217,6 +246,8 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                       ),
                     ),
+
+                    // Password wajib diisi sebelum login diproses.
                     validator: (value) {
                       if (value == null || value.isEmpty) {
                         return 'Password is required.';
@@ -230,6 +261,7 @@ class _LoginPageState extends State<LoginPage> {
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
+                      // Tombol dinonaktifkan selama proses login.
                       onPressed: _isLoading ? null : _login,
                       child: _isLoading
                           ? const SizedBox(
@@ -247,6 +279,7 @@ class _LoginPageState extends State<LoginPage> {
 
                   Center(
                     child: TextButton(
+                      // Membuka halaman Register menggunakan Navigator.
                       onPressed: () {
                         Navigator.push(
                           context,

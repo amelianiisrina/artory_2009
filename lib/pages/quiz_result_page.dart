@@ -5,6 +5,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 
 class QuizResultPage extends StatelessWidget {
+  // Data pertanyaan dan jawaban dikirim dari QuizGamePage.
   final List<QuizQuestion> questions;
   final Map<int, String> answers;
 
@@ -14,6 +15,8 @@ class QuizResultPage extends StatelessWidget {
     required this.answers,
   });
 
+  // Menghitung jumlah jawaban benar dengan membandingkan
+  // jawaban pengguna dan jawaban benar dari setiap pertanyaan.
   int get correctCount {
     int count = 0;
 
@@ -26,11 +29,14 @@ class QuizResultPage extends StatelessWidget {
     return count;
   }
 
+  // Setiap jawaban benar bernilai 10 poin.
   int get score => correctCount * 10;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+
+    // Menghitung jumlah jawaban salah atau tidak dijawab.
     final incorrectCount = questions.length - correctCount;
 
     return Scaffold(
@@ -80,7 +86,7 @@ class QuizResultPage extends StatelessWidget {
 
               const SizedBox(height: 28),
 
-              // Score section.
+              // Menampilkan skor akhir pengguna.
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(24),
@@ -133,6 +139,7 @@ class QuizResultPage extends StatelessWidget {
 
                     const SizedBox(height: 20),
 
+                    // Progress bar menunjukkan proporsi jawaban benar.
                     ClipRRect(
                       borderRadius: BorderRadius.circular(10),
                       child: LinearProgressIndicator(
@@ -153,7 +160,7 @@ class QuizResultPage extends StatelessWidget {
 
               const SizedBox(height: 20),
 
-              // Answer summary.
+              // Ringkasan jumlah jawaban benar dan salah.
               Row(
                 children: [
                   Text(
@@ -195,10 +202,12 @@ class QuizResultPage extends StatelessWidget {
 
               const SizedBox(height: 20),
 
-              // Review all questions.
+              // Membuat daftar review untuk seluruh pertanyaan.
               ...List.generate(questions.length, (index) {
                 final question = questions[index];
                 final userAnswer = answers[index];
+
+                // Memeriksa apakah jawaban pengguna benar.
                 final isCorrect =
                     userAnswer == question.correctAnswer;
 
@@ -217,6 +226,8 @@ class QuizResultPage extends StatelessWidget {
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: () {
+                    // Menghapus halaman sebelumnya dari navigation stack
+                    // sampai kembali ke halaman paling awal.
                     Navigator.of(context).popUntil(
                       (route) => route.isFirst,
                     );
@@ -247,6 +258,7 @@ class QuizResultPage extends StatelessWidget {
     );
   }
 
+  // Membuat satu komponen review untuk setiap pertanyaan.
   Widget _buildReviewItem({
     required int index,
     required QuizQuestion question,
@@ -254,6 +266,7 @@ class QuizResultPage extends StatelessWidget {
     required bool isCorrect,
     required ThemeData theme,
   }) {
+    // Menentukan warna status berdasarkan benar atau salah.
     final statusColor = isCorrect
         ? AppColors.deepPlum
         : theme.colorScheme.error;
@@ -265,6 +278,7 @@ class QuizResultPage extends StatelessWidget {
         children: [
           Row(
             children: [
+              // Nomor pertanyaan dibuat dua digit, misalnya 01, 02, 03.
               Text(
                 'QUESTION ${(index + 1).toString().padLeft(2, '0')}',
                 style: AppTextStyles.caption.copyWith(
@@ -291,6 +305,7 @@ class QuizResultPage extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Menampilkan gambar artwork yang menjadi soal.
               ClipRRect(
                 borderRadius: BorderRadius.circular(8),
                 child: SizedBox(
@@ -304,6 +319,7 @@ class QuizResultPage extends StatelessWidget {
                     },
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stackTrace) {
+                      // Menampilkan ikon pengganti jika gambar gagal dimuat.
                       return Container(
                         color: theme.colorScheme.surfaceContainerHighest,
                         child: const Icon(
@@ -356,6 +372,7 @@ class QuizResultPage extends StatelessWidget {
 
           const SizedBox(height: 3),
 
+          // Menampilkan jawaban pengguna atau Not answered jika kosong.
           Text(
             userAnswer ?? 'Not answered',
             style: AppTextStyles.body.copyWith(
@@ -366,6 +383,8 @@ class QuizResultPage extends StatelessWidget {
             ),
           ),
 
+          // Jawaban benar ditampilkan jika pengguna menjawab salah
+          // atau tidak menjawab pertanyaan.
           if (!isCorrect) ...[
             const SizedBox(height: 10),
 
