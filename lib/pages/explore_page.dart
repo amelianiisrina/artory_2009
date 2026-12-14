@@ -112,10 +112,14 @@ class _ExplorePageState extends State<ExplorePage> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                ElevatedButton(
-                  // Mengulang proses pengambilan data dari halaman pertama.
-                  onPressed: provider.loadArtworks,
-                  child: const Text('Try Again'),
+                Center(
+                  child: SizedBox(
+                    width: 120,
+                    child: ElevatedButton(
+                      onPressed: provider.loadArtworks,
+                      child: const Text('Try Again'),
+                    ),
+                  ),
                 ),
               ],
             ),
